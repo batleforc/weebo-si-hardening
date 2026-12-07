@@ -112,9 +112,9 @@ futures-util = "0.3"
 # webhook server, leader election, requeue and Events. Pinned by tag; a kit release is a
 # dependency bump, reviewed as one. Keep `kube` and `k8s-openapi` on the kit's versions, or two
 # copies get linked.
-weebo-kit-runtime = { git = "https://github.com/weebo-si-operator/weebo-operator-kit", tag = "v0.34.0", version = "0.34.0" }
+weebo-kit-runtime = { git = "https://github.com/weebo-si-operator/weebo-operator-kit", tag = "v0.38.0", version = "0.38.0" }
 # The `Reason` trait and `reason_codes!`: what the kit's Events and retry policy take.
-weebo-kit-domain = { git = "https://github.com/weebo-si-operator/weebo-operator-kit", tag = "v0.34.0", version = "0.34.0" }
+weebo-kit-domain = { git = "https://github.com/weebo-si-operator/weebo-operator-kit", tag = "v0.38.0", version = "0.38.0" }
 # What the kit's telemetry installs: the `tracing` macros every role logs through.
 tracing = "0.1"
 # The admin subcommands' own subscriber: warnings to stderr, so stdout stays their output.
