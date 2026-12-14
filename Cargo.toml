@@ -135,11 +135,11 @@ base64 = "0.22"
 # is handed is the shape that guarantees it.
 #
 # `rust_crypto` is not optional here and the default feature set does not include it: with
-# neither `rust_crypto` nor `aws_lc_rs` enabled, jsonwebtoken 10 resolves a `CryptoProvider` that
+# neither `rust_crypto` nor `aws_lc_rs` enabled, jsonwebtoken resolves a `CryptoProvider` that
 # **panics on the first signature it is asked about** — which in this workspace means the first
 # bearer token any endpoint ever sees. Pure Rust rather than `aws_lc_rs` for the same reason
 # rustls is on `tls-rustls-no-provider` below: no C toolchain in the build.
-jsonwebtoken = { version = "10", features = ["rust_crypto"] }
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 # `endpoint-gateway` verifies bearer signatures with it (`adapters/jwt_crypto.rs`, several times
 # faster than jsonwebtoken's pure-Rust backend on a first-seen token), and its tests mint real ES256
 # keypairs with it. Already in the tree as rustls's crypto provider, so it costs the build nothing

@@ -16,9 +16,8 @@
 //! key under 2048 bits — which no supported identity provider issues by default and every current
 //! guideline refuses — no longer verifies at all, where `rust_crypto` would have accepted it.
 
-use jsonwebtoken::crypto::{CryptoProvider, JwkUtils, JwtSigner, JwtVerifier, rust_crypto};
+use jsonwebtoken::crypto::{CryptoProvider, JwtSigner, JwtVerifier, KeyUtils, rust_crypto};
 use jsonwebtoken::errors::{ErrorKind, Result};
-use jsonwebtoken::jwk::{EllipticCurve, ThumbprintHash};
 use jsonwebtoken::signature::{Error as SignatureError, Verifier};
 use jsonwebtoken::{Algorithm, AlgorithmFamily, DecodingKey, DecodingKeyKind, EncodingKey};
 use ring::signature::{
@@ -27,14 +26,26 @@ use ring::signature::{
     VerificationAlgorithm,
 };
 
+static RUST_CRYPTO: &KeyUtils = &rust_crypto::DEFAULT_PROVIDER.key_utils;
+
 /// The provider: `ring` for the admitted algorithms, `rust_crypto` for the rest.
 pub static RING_PROVIDER: CryptoProvider = CryptoProvider {
     signer_factory: new_signer,
     verifier_factory: new_verifier,
-    jwk_utils: JwkUtils {
-        extract_rsa_public_key_components,
-        extract_ec_public_key_coordinates,
-        compute_digest,
+    key_utils: KeyUtils {
+        rsa_pub_components_from_private_key: |key| {
+            (RUST_CRYPTO.rsa_pub_components_from_private_key)(key)
+        },
+        rsa_pub_components_from_public_key: |key| {
+            (RUST_CRYPTO.rsa_pub_components_from_public_key)(key)
+        },
+        ec_pub_components_from_private_key: |key, algorithm| {
+            (RUST_CRYPTO.ec_pub_components_from_private_key)(key, algorithm)
+        },
+        ed_pub_components_from_private_key: |key, curve| {
+            (RUST_CRYPTO.ed_pub_components_from_private_key)(key, curve)
+        },
+        compute_digest: |data, hash| (RUST_CRYPTO.compute_digest)(data, hash),
     },
 };
 
@@ -62,25 +73,6 @@ pub fn installed() -> bool {
 
 fn new_signer(algorithm: &Algorithm, key: &EncodingKey) -> Result<Box<dyn JwtSigner>> {
     (rust_crypto::DEFAULT_PROVIDER.signer_factory)(algorithm, key)
-}
-
-fn extract_rsa_public_key_components(key: &[u8]) -> Result<(Vec<u8>, Vec<u8>)> {
-    (rust_crypto::DEFAULT_PROVIDER
-        .jwk_utils
-        .extract_rsa_public_key_components)(key)
-}
-
-fn extract_ec_public_key_coordinates(
-    key: &[u8],
-    algorithm: Algorithm,
-) -> Result<(EllipticCurve, Vec<u8>, Vec<u8>)> {
-    (rust_crypto::DEFAULT_PROVIDER
-        .jwk_utils
-        .extract_ec_public_key_coordinates)(key, algorithm)
-}
-
-fn compute_digest(data: &[u8], hash: ThumbprintHash) -> Vec<u8> {
-    (rust_crypto::DEFAULT_PROVIDER.jwk_utils.compute_digest)(data, hash)
 }
 
 /// The `ring` verification for an admitted algorithm, and the key family it needs.
@@ -244,7 +236,7 @@ mod tests {
 
     #[test]
     fn an_algorithm_ring_does_not_take_over_still_goes_to_rust_crypto() {
-        let secret = DecodingKey::from_secret(b"not-a-gateway-algorithm");
+        let secret = DecodingKey::from_secret(b"not-a-gateway-algorithm").unwrap();
         assert_eq!(
             new_verifier(&Algorithm::HS256, &secret)
                 .unwrap()
