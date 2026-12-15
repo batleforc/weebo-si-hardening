@@ -932,10 +932,19 @@ fn pod_identity_admission_cost_is_measured() {
     );
 
     let namespace = NamespaceName::new("dev-ws-perf");
-    let request = |security_context: serde_json::Value, host_users: Option<bool>| {
-        let containers: Vec<serde_json::Value> = (0..4)
-            .map(|i| serde_json::json!({"name": format!("c{i}"), "image": "x"}))
-            .collect();
+    // `container` is each container's securityContext, `None` for none at all.
+    let request = |security_context: serde_json::Value,
+                   host_users: Option<bool>,
+                   container: Option<serde_json::Value>| {
+        let with = |name: String| {
+            let mut c = serde_json::json!({"name": name, "image": "x"});
+            if let Some(sc) = &container {
+                c["securityContext"] = sc.clone();
+            }
+            c
+        };
+        let containers: Vec<serde_json::Value> = (0..4).map(|i| with(format!("c{i}"))).collect();
+        let init = with("project-clone".into());
         let review: kube::core::admission::AdmissionReview<DynamicObject> =
             serde_json::from_value(serde_json::json!({
                 "apiVersion": "admission.k8s.io/v1",
@@ -953,7 +962,7 @@ fn pod_identity_admission_cost_is_measured() {
                         "spec": {
                             "hostUsers": host_users,
                             "securityContext": security_context,
-                            "initContainers": [{"name": "project-clone", "image": "x"}],
+                            "initContainers": [init],
                             "containers": containers,
                         },
                     },
@@ -969,6 +978,7 @@ fn pod_identity_admission_cost_is_measured() {
     let raw = request(
         serde_json::json!({"runAsUser": 1234, "runAsGroup": 0, "fsGroup": 1234}),
         None,
+        None,
     );
     let body = serde_json::to_value(raw.object.as_ref().unwrap()).unwrap();
     let patched = request(
@@ -978,6 +988,10 @@ fn pod_identity_admission_cost_is_measured() {
             "runAsNonRoot": true,
         }),
         Some(false),
+        Some(serde_json::json!({
+            "allowPrivilegeEscalation": false,
+            "capabilities": {"drop": ["ALL"]},
+        })),
     );
 
     let gate = FakeFeatureGate::new(FeatureMode::Enforce, Vec::new());
@@ -1005,7 +1019,8 @@ fn pod_identity_admission_cost_is_measured() {
         };
         let patch = render_patch(&body, &mutations);
         mutate.push(started.elapsed());
-        assert_eq!(mutations.len(), 5, "{mutations:?}");
+        // 5 on the pod, then 2 on each of its 5 containers (PSA restricted's container half).
+        assert_eq!(mutations.len(), 15, "{mutations:?}");
         std::hint::black_box(patch);
 
         let started = Instant::now();
