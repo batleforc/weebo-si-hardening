@@ -2,6 +2,17 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.7.1](https://github.com/batleforc/weebo-si-hardening/compare/08cb349cddaf06251334c9f6d8958e8611d7119c..v0.7.1) - 2026-12-14
+#### Bug Fixes
+- (**deps**) serde 1.0.230, 1.0.229 was yanked - ([20ad6fa](https://github.com/batleforc/weebo-si-hardening/commit/20ad6fa07db671f143031fd14e7933a6e4bb8cf2)) - Max Batleforc, Claude Opus 5.5
+#### Build system
+- (**deps**) jsonwebtoken 12, no advisory exception left - ([536c061](https://github.com/batleforc/weebo-si-hardening/commit/536c0616c6e8a7cc4d4d6ed66663e9f15309061a)) - Max Batleforc, Claude Opus 5.5
+- (**deps**) move to weebo-operator-kit v0.38.0 - ([56a0a9c](https://github.com/batleforc/weebo-si-hardening/commit/56a0a9cf8e0466d8eae9b61dc7f24c8b448198d4)) - Max Batleforc, Claude Opus 5.5
+#### Miscellaneous Chores
+- (**deps**) weebo-operator-kit v0.34.0 - ([08cb349](https://github.com/batleforc/weebo-si-hardening/commit/08cb349cddaf06251334c9f6d8958e8611d7119c)) - Max Batleforc, Claude Fable 5.2
+
+- - -
+
 ## [v0.7.0](https://github.com/batleforc/weebo-si-hardening/compare/c094e927f11d5c99cfba2067d5d2ecd1c4a6f52c..v0.7.0) - 2026-11-28
 #### Features
 - (**pod-identity**) PSA restricted's container half on containers that leave it unset (#25) - ([c094e92](https://github.com/batleforc/weebo-si-hardening/commit/c094e927f11d5c99cfba2067d5d2ecd1c4a6f52c)) - Maxime, Claude Opus 5.5
